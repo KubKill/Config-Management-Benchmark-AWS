@@ -1,0 +1,10 @@
+---
+- name: Test 2 - Zainstaluj pakiet nginx
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Upewnij się, że nginx jest zainstalowany
+      ansible.builtin.package: # Używa odpowiedniego menedżera pakietów (apt, yum, itp.)
+        name: nginx
+        state: present

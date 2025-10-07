@@ -1,0 +1,99 @@
+# ==============================================================================
+# Docker Compose Configuration for the Monitoring Stack
+# ==============================================================================
+#
+# This file defines the services for the monitoring stack used in the performance
+# benchmark project, including Prometheus, Node Exporter, and Grafana.
+#
+# To launch the stack, run:
+#   docker compose up -d
+#
+# To stop the stack, run:
+#   docker compose down
+#
+
+version: '3.8'
+
+services:
+  # -------------------- Prometheus Service --------------------
+  # The core of the monitoring system, responsible for scraping and storing metrics.
+  prometheus:
+    image: prom/prometheus:v2.51.2
+    container_name: prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      # Enables the lifecycle API, allowing for configuration reloads without a restart.
+      - '--web.enable-lifecycle'
+      # Sets the data retention period. Set to a long duration for this project.
+      - '--storage.tsdb.retention.time=365d'
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+    volumes:
+      # Mount the local Prometheus configuration directory into the container.
+      # The prometheus.yml file must be placed in the './prometheus' directory on the host.
+      - ./prometheus:/etc/prometheus
+      # Named volume for persistent storage of time-series data.
+      - prom_data:/prometheus
+    networks:
+      - monitoring_net
+
+  # -------------------- Node Exporter Service --------------------
+  # Exposes host system metrics (CPU, RAM, disk, network) for Prometheus to scrape.
+  # This container monitors the Docker host machine itself.
+  nodeexporter:
+    image: prom/node-exporter:v1.8.1
+    container_name: nodeexporter
+    # Allows the exporter to access process information from the host.
+    pid: host
+    restart: unless-stopped
+    volumes:
+      # Mount host filesystems as read-only to allow the exporter to collect metrics.
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      # Point the exporter to the mounted host paths.
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--path.rootfs=/rootfs'
+      # Exclude various virtual/container filesystems to avoid errors and unnecessary metrics.
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc|rootfs/var/lib/docker/containers|rootfs/var/lib/docker/overlay2|rootfs/run/docker/netns|rootfs/var/lib/docker/aufs)($$|/)'
+    networks:
+      - monitoring_net
+
+  # -------------------- Grafana Service --------------------
+  # The visualization platform for displaying dashboards and analyzing metrics.
+  grafana:
+    image: grafana/grafana:11.0.0
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    environment:
+      # Default credentials for the Grafana admin user.
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=grafana
+      # IMPORTANT: This setting is required to allow the CSV plugin to read local files.
+      - GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=marcusolsson-csv-datasource # Use the correct ID for your plugin
+    volumes:
+      # Mount local directories for automatic provisioning of datasources and dashboards.
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards
+      # Named volume for persistent storage of Grafana's database and settings.
+      - grafana_data:/var/lib/grafana
+      # Mount the local directory containing the CSV data files for analysis.
+      - ./csv_data_for_grafana:/mnt/csv_data:ro
+    networks:
+      - monitoring_net
+
+# -------------------- Volumes and Networks Definitions --------------------
+volumes:
+  # Define named volumes to persist data even if containers are removed.
+  prom_data: {}
+  grafana_data: {}
+
+networks:
+  # Define a bridge network to allow services to communicate with each other by name.
+  monitoring_net:
+    driver: bridge

@@ -1,0 +1,28 @@
+---
+- name: Playbook to completely remove Nginx, its dependencies, and clear apt caches
+  hosts: all
+  become: yes
+  gather_facts: no # Nie potrzebujemy zbierać faktów dla tej operacji
+
+  tasks:
+    - name: Purge Nginx and autoremove unused dependencies
+      ansible.builtin.apt:
+        name: nginx
+        state: absent # Upewnia się, że pakiet jest nieobecny
+        purge: yes    # Odpowiednik opcji --purge w apt-get (usuwa pliki konfiguracyjne)
+        autoremove: yes # Uruchamia autoremove po usunięciu pakietu (usuwa osierocone zależności)
+      register: apt_result
+      # Można dodać retries na wypadek chwilowej blokady, choć po wyłączeniu unattended-upgrades jest to mniej prawdopodobne
+      until: apt_result is success
+      retries: 3
+      delay: 5
+
+    - name: Clean apt cache to remove downloaded .deb files
+      ansible.builtin.command:
+        cmd: apt-get clean
+      changed_when: false # Ta komenda zawsze zwraca 0, a my nie chcemy, by Ansible raportował ją jako "zmianę"
+
+    - name: Remove apt list files to force update on next install
+      ansible.builtin.command:
+        cmd: rm -rf /var/lib/apt/lists/*
+      changed_when: false # Podobnie, nie chcemy, aby to było raportowane jako zmiana stanu```

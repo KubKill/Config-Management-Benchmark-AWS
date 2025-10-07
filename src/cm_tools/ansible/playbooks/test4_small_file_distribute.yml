@@ -1,0 +1,13 @@
+---
+- name: Test 4 - Dystrybuuj mały plik
+  hosts: all
+  become: yes # Może być potrzebne do zapisu w /tmp, zależnie od uprawnień
+
+  tasks:
+    - name: Skopiuj mały plik tekstowy do /tmp/
+      ansible.builtin.copy:
+        src: ./files_for_dist_tests/small_kilobyte_file.txt # Ścieżka względna do playbooka
+        dest: /tmp/small_kilobyte_file_ansible_test4.txt
+        owner: root # lub użytkownik, który uruchamia playbook
+        group: root # lub grupa tego użytkownika
+        mode: '0644'

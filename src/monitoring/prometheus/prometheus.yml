@@ -1,0 +1,75 @@
+# ==============================================================================
+# Prometheus Configuration File for the CM Performance Benchmark Project
+# ==============================================================================
+#
+# This file defines the global settings and scrape jobs for Prometheus.
+# It is configured to monitor Prometheus itself, the local Node Exporter,
+# and dynamically discover EC2 instances (management nodes) using AWS Service Discovery.
+#
+
+# Global settings apply to all scrape jobs unless overridden.
+global:
+  scrape_interval: 5s      # Default frequency for scraping targets.
+  evaluation_interval: 15s # How often to evaluate alerting and recording rules.
+
+# A list of scrape configurations (jobs).
+scrape_configs:
+  # -------------------- Job: Prometheus Self-Monitoring --------------------
+  # This job scrapes metrics about the Prometheus server itself.
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # -------------------- Job: Local Node Exporter --------------------
+  # This job scrapes metrics from the Node Exporter container running on the same
+  # Docker host, providing insights into the monitoring instance's health.
+  - job_name: 'node'
+    static_configs:
+      - targets: ['nodeexporter:9100']
+
+  # -------------------- Job: EC2 Management Nodes --------------------
+  # This job dynamically discovers and scrapes the management nodes (masters/controllers)
+  # for Ansible, SaltStack, and Puppet using the AWS EC2 service discovery mechanism.
+  # It uses a very aggressive scrape interval to capture high-resolution data
+  # during short-duration performance tests.
+  - job_name: 'master_instances'
+    
+    # High-frequency scraping for accurate performance measurement.
+    scrape_interval: 450ms
+    scrape_timeout: 400ms
+
+    # AWS EC2 Service Discovery configuration.
+    ec2_sd_configs:
+      - region: eu-north-1 # TODO: Replace with your target AWS region if different.
+        port: 9100         # Default port for Node Exporter.
+        
+        # Filters to select only the relevant EC2 instances.
+        filters:
+          # Only discover instances that are currently running.
+          - name: instance-state-name
+            values: ['running']
+          # Only discover instances with the 'role' tag set to 'master'.
+          - name: tag:role
+            values: ["master"]
+          # Only discover instances with the 'monitored' tag set to 'yes'.
+          - name: tag:monitored
+            values: ["yes"]
+
+    # Relabeling rules to process metadata from service discovery.
+    relabel_configs:
+      # Use the private IP address of the EC2 instance as the scrape target address.
+      - source_labels: [__meta_ec2_private_ip]
+        target_label: __address__
+        replacement: '${1}:9100'
+
+      # Set the 'instance' label to the EC2 instance ID for unique identification.
+      - source_labels: [__meta_ec2_instance_id]
+        target_label: instance
+
+      # Convert relevant EC2 tags into persistent Prometheus labels for querying.
+      - source_labels: [__meta_ec2_tag_monitored]
+        target_label: monitored
+      - source_labels: [__meta_ec2_tag_role]
+        target_label: role
+      - source_labels: [__meta_ec2_tag_tool]
+        target_label: tool

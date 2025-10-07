@@ -1,0 +1,10 @@
+---
+- name: Test 3 - Zrestartuj usługę nginx
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Zrestartuj usługę nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted

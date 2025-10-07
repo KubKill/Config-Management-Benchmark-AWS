@@ -1,0 +1,37 @@
+---
+- name: Test 6 - Zainstaluj i skonfiguruj serwer Nginx (bliżej logiki Salt)
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Upewnij się, że pakiet nginx jest zainstalowany
+      ansible.builtin.package:
+        name: nginx
+        state: present
+      # W Salt, `service.running` miało `require` na pakiecie.
+      # Tutaj, jeśli pakiet zostanie zainstalowany, możemy chcieć upewnić się,
+      # że usługa jest następnie uruchomiona, ale główny restart jest po zmianie HTML.
+      # Możemy pominąć 'notify' tutaj, jeśli polegamy na ostatnim zadaniu `service`.
+
+    - name: Skopiuj plik index.html do katalogu WWW Nginx
+      ansible.builtin.copy:
+        src: ./nginx_config_files/index.html # Ścieżka względna
+        dest: /var/www/html/index.html
+        owner: www-data
+        group: www-data
+        mode: '0644'
+      notify: Restart Nginx jeśli plik index.html się zmienił # Odpowiednik 'watch' w Salt
+
+    - name: Upewnij się, że usługa nginx jest uruchomiona i włączona przy starcie
+      ansible.builtin.service:
+        name: nginx
+        state: started # Zapewnia, że jest uruchomiona
+        enabled: yes   # Zapewnia, że jest włączona przy starcie
+      # To zadanie samo w sobie nie restartuje usługi, jeśli już działa.
+      # Restart jest obsługiwany przez handler, jeśli plik index.html się zmienił.
+
+  handlers:
+    - name: Restart Nginx jeśli plik index.html się zmienił
+      ansible.builtin.service:
+        name: nginx
+        state: restarted # Odpowiednik 'watch' powodującego restart

@@ -1,0 +1,13 @@
+---
+- name: Test 1 - Ustaw zawartość /etc/motd
+  hosts: all
+  become: yes # Potrzebne uprawnienia root do zapisu w /etc/motd
+
+  tasks:
+    - name: Ustaw konkretną zawartość pliku /etc/motd
+      ansible.builtin.copy:
+        content: 'System zarządzany przez Ansible - Test 1 (zmiana motd)'
+        dest: /etc/motd
+        owner: root
+        group: root
+        mode: '0644'

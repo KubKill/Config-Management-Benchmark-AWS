@@ -1,0 +1,109 @@
+# ==============================================================================
+# Bolt Inventory File for the Puppet Benchmark Project
+# ==============================================================================
+#
+# This file uses the 'aws_inventory' plugin to dynamically discover and group
+# EC2 instances based on their tags.
+#
+# ACTION REQUIRED:
+# Before running, ensure the 'region' and 'private-key' path are correctly set.
+#
+
+version: 2
+groups:
+  # This group is optional and can be used to target all slave nodes at once.
+  - name: aws_puppet_agents
+    targets:
+      - _plugin: aws_inventory
+        # --- ACTION REQUIRED ---
+        region: 'eu-north-1' # TODO: Replace with your target AWS region if different.
+        filters:
+          - name: "tag:tool"
+            values: ["puppet"]
+          - name: "tag:role"
+            values: ["slave"]
+          - name: "instance-state-name"
+            values: ["running"]
+        target_mapping:
+          name: 'instance_id'
+          uri: 'private_ip_address'
+    config:
+      transport: ssh
+      ssh:
+        user: 'ubuntu'
+
+  # Group for batch 1 (e.g., 10 nodes)
+  - name: aws_puppet_agents_b1
+    targets:
+      - _plugin: aws_inventory
+        region: 'eu-north-1' # TODO: Replace with your target AWS region if different.
+        filters:
+          - name: "tag:tool"
+            values: ["puppet"]
+          - name: "tag:role"
+            values: ["slave"]
+          - name: "tag:batch"
+            values: ["1"]
+          - name: "instance-state-name"
+            values: ["running"]
+        target_mapping:
+          name: 'instance_id'
+          uri: 'private_ip_address'
+    config:
+      transport: ssh
+      ssh:
+        user: 'ubuntu'
+        host-key-check: false # Disables host key verification for ephemeral test nodes
+        run-as: root
+        # --- ACTION REQUIRED ---
+        private-key: '/path/to/your/bolt_private_key.pem' # TODO: Replace with the actual private key path
+
+  # Group for batch 2 (e.g., 50 nodes)
+  - name: aws_puppet_agents_b2
+    targets:
+      - _plugin: aws_inventory
+        region: 'eu-north-1' # TODO: Replace with your target AWS region if different.
+        filters:
+          - name: "tag:tool"
+            values: ["puppet"]
+          - name: "tag:role"
+            values: ["slave"]
+          - name: "tag:batch"
+            values: ["2"]
+          - name: "instance-state-name"
+            values: ["running"]
+        target_mapping:
+          name: 'instance_id'
+          uri: 'private_ip_address'
+    config:
+      transport: ssh
+      ssh:
+        user: 'ubuntu'
+        host-key-check: false
+        run-as: root
+        private-key: '/path/to/your/bolt_private_key.pem' # TODO: Replace with the actual private key path
+
+  # Group for batch 3 (e.g., 150 nodes)
+  - name: aws_puppet_agents_b3
+    targets:
+      - _plugin: aws_inventory
+        region: 'eu-north-1' # TODO: Replace with your target AWS region if different.
+        filters:
+          - name: "tag:tool"
+            values: ["puppet"]
+          - name: "tag:role"
+            values: ["slave"]
+          - name: "tag:batch"
+            values: ["3"]
+          - name: "instance-state-name"
+            values: ["running"]
+        target_mapping:
+          name: 'instance_id'
+          uri: 'private_ip_address'
+    config:
+      transport: ssh
+      ssh:
+        user: 'ubuntu'
+        host-key-check: false
+        run-as: root
+        private-key: '/path/to/your/bolt_private_key.pem' # TODO: Replace with the actual private key path```

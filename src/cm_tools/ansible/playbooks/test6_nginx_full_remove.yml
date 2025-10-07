@@ -1,0 +1,35 @@
+---
+- name: Test 6 - Wycofaj konfigurację Nginx (wycofanie)
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Zatrzymaj i wyłącz usługę nginx
+      ansible.builtin.service:
+        name: nginx
+        state: stopped
+        enabled: no
+
+    - name: Usuń plik index.html
+      ansible.builtin.file:
+        path: /var/www/html/index.html
+        state: absent
+
+    - name: Odinstaluj pakiet nginx
+      ansible.builtin.package:
+        name: nginx
+        state: absent
+        # Dla pełnego usunięcia (jak purge w apt):
+        # purge: yes # Ta opcja jest specyficzna dla ansible.builtin.apt
+    # Alternatywnie z purge dla Debiana:
+    # - name: Odinstaluj pakiet nginx (z purge dla Debian/Ubuntu)
+    #   ansible.builtin.apt:
+    #     name: nginx
+    #     state: absent
+    #     purge: yes
+    #   when: ansible_os_family == "Debian"
+    # - name: Odinstaluj pakiet nginx (dla innych systemów)
+    #   ansible.builtin.package:
+    #     name: nginx
+    #     state: absent
+    #   when: ansible_os_family != "Debian"

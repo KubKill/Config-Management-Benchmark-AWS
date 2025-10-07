@@ -1,0 +1,13 @@
+---
+- name: Test 5 - Dystrybuuj średni plik
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Skopiuj średni plik binarny do /tmp/
+      ansible.builtin.copy:
+        src: ./files_for_dist_tests/medium_megabyte_file.dat # Ścieżka względna
+        dest: /tmp/medium_megabyte_file_ansible_test5.dat
+        owner: root
+        group: root
+        mode: '0644'

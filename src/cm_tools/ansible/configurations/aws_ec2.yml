@@ -1,0 +1,43 @@
+# ==============================================================================
+# AWS EC2 Dynamic Inventory Configuration for Ansible
+# ==============================================================================
+#
+# This file configures the amazon.aws.aws_ec2 inventory plugin to dynamically
+# discover and group EC2 instances based on their tags.
+#
+# ACTION REQUIRED:
+# Before running, ensure the 'region' is set to your target AWS region.
+#
+
+# Use the AWS EC2 inventory plugin.
+plugin: amazon.aws.aws_ec2
+
+# --- ACTION REQUIRED ---
+# Specify the AWS region(s) to scan for instances.
+regions:
+  - eu-north-1 # TODO: Replace with your target AWS region if different.
+
+# Define how instances should be grouped in the inventory.
+keyed_groups:
+  # Group instances by the value of the 'batch' tag.
+  # This will create groups like 'tag_batch_1', 'tag_batch_2', etc.
+  - key: tags.batch
+    prefix: tag_batch_
+    separator: ""
+
+# Define filters to select which instances are included in the inventory.
+filters:
+  # Include only instances that are currently in the 'running' state.
+  instance-state-name: running
+
+  # Include only instances that have the 'tool' tag set to 'ansible'.
+  tag:tool: ansible
+  
+  # Include only instances that have the 'role' tag set to 'slave'.
+  tag:role: slave
+
+# Define how to construct Ansible host variables from EC2 instance metadata.
+compose:
+  # Use the private IP address for all connections. This is the best practice
+  # when the Ansible control node is within the same VPC as the managed nodes.
+  ansible_host: private_ip_address

@@ -1,0 +1,15 @@
+# ==============================================================================
+# Bolt Project Configuration for the Puppet Benchmark Project
+# ==============================================================================
+#
+# This file defines the modules required by this Bolt project.
+#
+
+# Project name (optional, but good practice)
+name: puppet-cm-benchmark
+
+# Defines the modules to be installed for this project.
+# The 'aws_inventory' module is essential for dynamically discovering EC2 instances.
+modules:
+- name: puppetlabs-aws_inventory # Using the full name is a good practice
+

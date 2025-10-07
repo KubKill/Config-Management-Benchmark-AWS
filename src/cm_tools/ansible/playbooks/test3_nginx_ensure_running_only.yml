@@ -1,0 +1,11 @@
+---
+- name: Test 3 - Upewnij się, że nginx jest uruchomiony (wycofanie restartu)
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Upewnij się, że usługa nginx jest uruchomiona i włączona przy starcie
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: yes

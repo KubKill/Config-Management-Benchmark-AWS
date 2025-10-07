@@ -1,0 +1,10 @@
+---
+- name: Test 4 - Usuń mały plik (wycofanie)
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Usuń mały plik tekstowy z /tmp/
+      ansible.builtin.file:
+        path: /tmp/small_kilobyte_file_ansible_test4.txt
+        state: absent

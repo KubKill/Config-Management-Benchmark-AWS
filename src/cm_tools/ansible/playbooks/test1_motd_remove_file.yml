@@ -1,0 +1,10 @@
+---
+- name: Test 1 - Usuń plik /etc/motd (wycofanie)
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Usuń plik /etc/motd
+      ansible.builtin.file:
+        path: /etc/motd
+        state: absent

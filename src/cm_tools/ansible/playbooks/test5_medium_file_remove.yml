@@ -1,0 +1,10 @@
+---
+- name: Test 5 - Usuń średni plik (wycofanie)
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Usuń średni plik binarny z /tmp/
+      ansible.builtin.file:
+        path: /tmp/medium_megabyte_file_ansible_test5.dat
+        state: absent
