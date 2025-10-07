@@ -45,7 +45,7 @@ The entire testing environment was deployed on AWS EC2. The test infrastructure 
 
 The network architecture was designed primarily for cost optimization and operational requirements. It featured a separation between public and private subnets to minimize costs associated with public IPv4 addresses.
 
-![AWS Project Infrastrucutre Architecture](assets/architecture_servers_network.drawio.svg) 
+![AWS Project Infrastrucutre Architecture](assets/images/architecture_servers_network.drawio.svg) 
 *Fig. 1: The test environment's network architecture within an AWS VPC, utilizing a NAT Gateway for egress traffic from the private subnet.*
 
 *   **Management Nodes** (Ansible Controller, Salt Master, Puppet Master, Bolt) and the **Monitoring Stack** were placed in a **public subnet** for administrative access.
